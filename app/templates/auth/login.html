@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Вход - SoundSpace{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1><i class="fas fa-sign-in-alt"></i> Вход в систему</h1>
+            <p class="auth-subtitle">Войдите в свой аккаунт</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.login') }}" class="auth-form" id="loginForm">
+            <div class="form-group">
+                <label>Имя пользователя или Email:</label>
+                <input type="text" name="username" required placeholder="Ваш логин или email">
+            </div>
+
+            <div class="form-group">
+                <label>Пароль:</label>
+                <input type="password" name="password" required placeholder="Ваш пароль">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+                <i class="fas fa-sign-in-alt"></i> Войти
+            </button>
+
+            <div class="auth-links">
+                <p>Нет аккаунта? <a href="{{ url_for('auth.register') }}">Зарегистрируйтесь</a></p>
+                <p><a href="#" onclick="alert('Функция восстановления в разработке')">Забыли пароль?</a></p>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+    const username = this.querySelector('[name="username"]').value.trim();
+    const password = this.querySelector('[name="password"]').value;
+
+    if (!username) {
+        e.preventDefault();
+        alert('Введите имя пользователя или email');
+        return;
+    }
+
+    if (!password) {
+        e.preventDefault();
+        alert('Введите пароль');
+        return;
+    }
+
+    // Показываем индикатор загрузки
+    const submitBtn = this.querySelector('button[type="submit"]');
+    submitBtn.classList.add('loading');
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Вход...';
+});
+</script>
+{% endblock %}

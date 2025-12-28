@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+{% block title %}{{ audio.title }} - SoundSpace{% endblock %}
+{% block head_extra %}
+<style>
+    .audio-detail-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .audio-header {
+        background-color: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+        margin-bottom: 20px;
+    }
+
+    .audio-header h1 {
+        margin: 0 0 10px 0;
+        font-size: 1.8rem;
+        color: #212529;
+    }
+
+    .audio-meta-large {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        color: #6c757d;
+        font-size: 0.95rem;
+    }
+
+    .player-section {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+        margin-bottom: 20px;
+    }
+
+    audio {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    .audio-info {
+        color: #6c757d;
+        font-size: 0.9rem;
+        text-align: center;
+        padding-top: 10px;
+        border-top: 1px solid #dee2e6;
+    }
+
+    .description-box {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+        margin-bottom: 20px;
+    }
+
+    .description-box h3 {
+        color: #212529;
+        margin: 0 0 15px 0;
+        font-size: 1.2rem;
+    }
+
+    .description-content {
+        color: #495057;
+        line-height: 1.5;
+        white-space: pre-line;
+    }
+
+    .file-info-box {
+        background: #e8f4fd;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        border-left: 4px solid #3498db;
+    }
+
+    .file-info-box h4 {
+        margin: 0 0 10px 0;
+        color: #2c3e50;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .file-details {
+        font-size: 0.9rem;
+    }
+
+    .file-detail {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .file-detail:last-child {
+        border-bottom: none;
+    }
+
+    .file-label {
+        color: #6c757d;
+        min-width: 140px;
+    }
+
+    .file-value {
+        color: #2c3e50;
+        font-weight: 500;
+        word-break: break-all;
+        text-align: right;
+    }
+
+    .action-buttons {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 20px;
+        border-top: 1px solid #dee2e6;
+    }
+
+    /* Унифицированные стили кнопок */
+    .btn {
+        padding: 10px 18px;
+        border-radius: 6px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        cursor: pointer;
+        font-size: 0.95rem;
+        transition: all 0.2s;
+    }
+
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background: #5a6268;
+        transform: translateY(-1px);
+    }
+
+    .btn-primary {
+        background: #0d6efd;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #0b5ed7;
+        transform: translateY(-1px);
+    }
+
+    .btn-danger {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #bb2d3b;
+        transform: translateY(-1px);
+    }
+
+    /* Анимация появления */
+    .audio-detail-container > * {
+        animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Адаптивность */
+    @media (max-width: 768px) {
+        .audio-detail-container {
+            padding: 15px;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+            gap: 10px;
+            align-items: stretch;
+        }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .file-detail {
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .file-label {
+            min-width: auto;
+        }
+
+        .file-value {
+            text-align: left;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="audio-detail-container">
+    <!-- Заголовок и мета-информация -->
+    <div class="audio-header">
+        <h1>{{ audio.title }}</h1>
+        <div class="audio-meta-large">
+            <span><i class="fas fa-user"></i> {{ audio.username }}</span>
+            <span><i class="far fa-clock"></i> {{ audio.created_at|datetimeformat }}</span>
+            {% if audio.duration %}
+            <span><i class="fas fa-hourglass-half"></i> {{ audio.duration|format_duration }}</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Аудиоплеер -->
+    <div class="player-section">
+        <audio controls preload="metadata">
+            <source src="{{ audio.file_url }}" type="audio/mpeg">
+            Ваш браузер не поддерживает аудио элементы.
+        </audio>
+        <div class="audio-info">
+            <i class="fas fa-info-circle"></i> Используйте стандартный плеер вашего браузера
+        </div>
+    </div>
+
+    <!-- Описание (если есть) -->
+    {% if audio.description %}
+    <div class="description-box">
+        <h3><i class="fas fa-align-left"></i> Описание</h3>
+        <div class="description-content">
+            {{ audio.description }}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Информация о файле -->
+    <div class="file-info-box">
+        <h4><i class="fas fa-info-circle"></i> Информация о файле</h4>
+        <div class="file-details">
+            {% if audio.filename %}
+            <div class="file-detail">
+                <span class="file-label">Имя файла:</span>
+                <span class="file-value">{{ audio.filename }}</span>
+            </div>
+            {% endif %}
+
+            {% if audio.duration %}
+            <div class="file-detail">
+                <span class="file-label">Продолжительность:</span>
+                <span class="file-value">{{ audio.duration|format_duration }}</span>
+            </div>
+            {% endif %}
+
+            {% if audio.file_size %}
+            <div class="file-detail">
+                <span class="file-label">Размер файла:</span>
+                <span class="file-value">
+                    {% set size_mb = audio.file_size / (1024 * 1024) %}
+                    {{ "%.2f"|format(size_mb) }} МБ
+                </span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Кнопки действий -->
+    <div class="action-buttons">
+        <a href="{{ url_for('audio.list') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Назад к списку
+        </a>
+
+        {% if session.user_id == audio.user_id %}
+        <div style="display: flex; gap: 10px;">
+            <a href="{{ url_for('audio.edit', audio_id=audio.id) }}" class="btn btn-primary">
+                <i class="fas fa-edit"></i> Редактировать
+            </a>
+            <form action="{{ url_for('audio.delete', audio_id=audio.id) }}" method="POST"
+                  onsubmit="return confirm('Удалить аудиозапись «{{ audio.title }}»?')">
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Удалить
+                </button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Анимация при наведении на кнопки
+    const buttons = document.querySelectorAll('.btn');
+    buttons.forEach(btn => {
+        btn.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+        });
+        btn.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+
+    // Обработка аудиоплеера
+    const audioPlayer = document.querySelector('audio');
+    if (audioPlayer) {
+        audioPlayer.addEventListener('play', function() {
+            console.log('Воспроизведение:', '{{ audio.title }}');
+        });
+
+        // Обновление времени в реальном времени (опционально)
+        audioPlayer.addEventListener('timeupdate', function() {
+            const current = formatTime(this.currentTime);
+            const duration = formatTime(this.duration);
+            console.log(`${current} / ${duration}`);
+        });
+
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return '0:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+    }
+});
+</script>
+{% endblock %}

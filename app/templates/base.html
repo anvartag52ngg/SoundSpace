@@ -1,0 +1,293 @@
+<!-- templates/base.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SoundSpace 🎵{% endblock %}</title>
+
+    <!-- Основные стили -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Дополнительные стили для страницы -->
+    {% block head_extra %}{% endblock %}
+
+    <!-- Font Awesome для иконок (опционально) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts (опционально) -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+    <style>
+        /* Дополнительные базовые стили */
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --accent-color: #3498db;
+            --dark-color: #2c3e50;
+            --light-color: #f8f9fa;
+            --text-color: #333;
+            --border-radius: 10px;
+            --transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="main-header">
+        <div class="container">
+            <nav class="navbar">
+                <!-- Логотип -->
+                <div class="logo">
+                    <a href="{{ url_for('home') }}" class="logo-link">
+                        <span class="logo-icon">🎵</span>
+                        <span class="logo-text">SoundSpace</span>
+                    </a>
+                </div>
+
+                <!-- Основное меню -->
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="{{ url_for('home') }}" class="nav-link {% if request.endpoint == 'home' %}active{% endif %}">
+                            <i class="fas fa-home"></i> Главная
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('audio.list') }}" class="nav-link {% if request.endpoint == 'audio.list' %}active{% endif %}">
+                            <i class="fas fa-music"></i> Аудиозаписи
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-users"></i> Сообщество
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-chart-line"></i> Чарты
+                        </a>
+                    </li>
+                    {% if session.user_id %}
+                    <li class="nav-item">
+                        <a href="{{ url_for('audio.upload') }}" class="nav-link btn-upload">
+                            <i class="fas fa-cloud-upload-alt"></i> Загрузить
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+
+                <!-- Правая часть (авторизация) -->
+                <div class="nav-auth">
+                    {% if session.user_id %}
+                    <div class="user-dropdown">
+                        <button class="user-menu-toggle">
+                            <div class="user-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <span class="user-name">{{ session.username }}</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu">
+                            <a href="{{ url_for('profile') }}" class="dropdown-item">
+                                <i class="fas fa-user-circle"></i> Профиль
+                            </a>
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-heart"></i> Избранное
+                            </a>
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-history"></i> История
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="{{ url_for('auth.logout') }}" class="dropdown-item logout">
+                                <i class="fas fa-sign-out-alt"></i> Выйти
+                            </a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="auth-buttons">
+                        <a href="{{ url_for('auth.login') }}" class="btn-auth btn-login">
+                            <i class="fas fa-sign-in-alt"></i> Войти
+                        </a>
+                        <a href="{{ url_for('auth.register') }}" class="btn-auth btn-register">
+                            <i class="fas fa-user-plus"></i> Регистрация
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Мобильное меню -->
+                <button class="menu-toggle" aria-label="Открыть меню">
+                    <span class="hamburger"></span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Flash сообщения -->
+    <div class="flash-container">
+        <div class="container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash-message flash-{{ category }}">
+                            <div class="flash-content">
+                                {% if category == 'success' %}
+                                    <i class="fas fa-check-circle"></i>
+                                {% elif category == 'danger' %}
+                                    <i class="fas fa-exclamation-circle"></i>
+                                {% elif category == 'warning' %}
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                {% else %}
+                                    <i class="fas fa-info-circle"></i>
+                                {% endif %}
+                                <span>{{ message }}</span>
+                            </div>
+                            <button class="flash-close" aria-label="Закрыть">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+
+    <!-- Основной контент -->
+    <main class="main-content">
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-content">
+                <!-- Логотип и описание -->
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <span class="logo-icon">🎵</span>
+                        <span class="logo-text">SoundSpace</span>
+                    </div>
+                    <p class="footer-description">
+                        Платформа для обмена аудиозаписями. Слушайте, загружайте, делитесь музыкой с сообществом.
+                    </p>
+                    <div class="social-links">
+                        <a href="#" class="social-link" aria-label="ВКонтакте">
+                            <i class="fab fa-vk"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="Telegram">
+                            <i class="fab fa-telegram"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="GitHub">
+                            <i class="fab fa-github"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="YouTube">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Быстрые ссылки -->
+                <div class="footer-section">
+                    <h3 class="footer-title">Навигация</h3>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('home') }}">Главная</a></li>
+                        <li><a href="{{ url_for('audio.list') }}">Аудиозаписи</a></li>
+                        <li><a href="#">Популярное</a></li>
+                        <li><a href="#">Новинки</a></li>
+                        <li><a href="#">Исполнители</a></li>
+                    </ul>
+                </div>
+
+                <!-- Пользователю -->
+                <div class="footer-section">
+                    <h3 class="footer-title">Пользователю</h3>
+                    <ul class="footer-links">
+                        {% if session.user_id %}
+                            <li><a href="{{ url_for('profile') }}">Мой профиль</a></li>
+                            <li><a href="{{ url_for('audio.upload') }}">Загрузить аудио</a></li>
+                            <li><a href="#">Избранное</a></li>
+                            <li><a href="#">Настройки</a></li>
+                        {% else %}
+                            <li><a href="{{ url_for('auth.login') }}">Войти</a></li>
+                            <li><a href="{{ url_for('auth.register') }}">Регистрация</a></li>
+                            <li><a href="#">Восстановить доступ</a></li>
+                        {% endif %}
+                        <li><a href="#">Помощь</a></li>
+                    </ul>
+                </div>
+
+                <!-- О проекте -->
+                <div class="footer-section">
+                    <h3 class="footer-title">О проекте</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">О нас</a></li>
+                        <li><a href="#">Правила</a></li>
+                        <li><a href="#">Контакты</a></li>
+                        <li><a href="#">Реклама</a></li>
+                        <li><a href="#">Для правообладателей</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Копирайт -->
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        // Простые функции для header/footer
+        document.addEventListener('DOMContentLoaded', function() {
+            // Мобильное меню
+            const menuToggle = document.querySelector('.menu-toggle');
+            const navMenu = document.querySelector('.nav-menu');
+
+            if (menuToggle) {
+                menuToggle.addEventListener('click', function() {
+                    navMenu.classList.toggle('active');
+                    menuToggle.classList.toggle('active');
+                });
+            }
+
+            // Dropdown меню пользователя
+            const userToggle = document.querySelector('.user-menu-toggle');
+            const dropdownMenu = document.querySelector('.dropdown-menu');
+
+            if (userToggle) {
+                userToggle.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    dropdownMenu.classList.toggle('show');
+                });
+
+                // Закрытие по клику вне меню
+                document.addEventListener('click', function() {
+                    dropdownMenu.classList.remove('show');
+                });
+            }
+
+            // Закрытие flash сообщений
+            document.querySelectorAll('.flash-close').forEach(button => {
+                button.addEventListener('click', function() {
+                    this.parentElement.style.opacity = '0';
+                    setTimeout(() => {
+                        this.parentElement.style.display = 'none';
+                    }, 300);
+                });
+            });
+
+            // Автоматическое скрытие flash через 5 секунд
+            setTimeout(() => {
+                document.querySelectorAll('.flash-message').forEach(flash => {
+                    flash.style.opacity = '0';
+                    setTimeout(() => {
+                        flash.style.display = 'none';
+                    }, 300);
+                });
+            }, 5000);
+        });
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!-- templates/home.html -->
+{% extends "base.html" %}
+
+{% block title %}SoundSpace - Главная{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>🎵 SoundSpace Audio Blog</h1>
+    <p>Добро пожаловать на платформу для обмена аудиозаписями! Загружайте, слушайте, делитесь.</p>
+
+    {% if session.user_id %}
+    <div class="welcome-box">
+        <h2>👋 Привет, {{ session.username }}!</h2>
+        <p>Рады видеть вас снова! Продолжайте творить и делиться музыкой.</p>
+        <div class="actions">
+            <a href="{{ url_for('audio.upload') }}" class="btn btn-primary">
+                <span>🎵</span> Загрузить аудио
+            </a>
+            <a href="{{ url_for('audio.list') }}" class="btn btn-secondary">
+                <span>🎧</span> Просмотреть аудиозаписи
+            </a>
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-outline">
+                <span>🚪</span> Выйти
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <div class="auth-prompt">
+        <h2>🚀 Для начала работы</h2>
+        <p>Присоединяйтесь к сообществу музыкантов и меломанов!</p>
+        <div class="actions">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-primary pulse">
+                <span>🔑</span> Войти в систему
+            </a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-success">
+                <span>📝</span> Зарегистрироваться
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="features">
+    <h2>✨ Возможности платформы</h2>
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">🎵</div>
+            <h3>Загрузка аудио</h3>
+            <p>Публикуйте свои треки в высоком качестве в форматах MP3, WAV, FLAC</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">👥</div>
+            <h3>Музыкальное сообщество</h3>
+            <p>Общайтесь с другими музыкантами, оставляйте комментарии и отзывы</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📱</div>
+            <h3>Кросс-платформенность</h3>
+            <p>Доступ с любого устройства: компьютера, планшета или телефона</p>
+        </div>
+    </div>
+</div>
+
+{% if not session.user_id %}
+<div class="cta-section" style="text-align: center; margin: 50px 0; padding: 30px; background: #f8f9fa; border-radius: 15px;">
+    <h3>🎯 Начните прямо сейчас!</h3>
+    <p style="margin: 20px 0; color: #666;">Присоединяйтесь к тысячам пользователей, которые уже делятся своей музыкой</p>
+    <a href="{{ url_for('auth.register') }}" class="btn btn-primary" style="font-size: 1.2rem; padding: 15px 40px;">
+        <span>🚀</span> Начать бесплатно
+    </a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Простой JavaScript для анимаций
+document.addEventListener('DOMContentLoaded', function() {
+    // Анимация появления элементов при прокрутке
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('animated');
+            }
+        });
+    }, observerOptions);
+
+    // Наблюдаем за всеми карточками фич
+    document.querySelectorAll('.feature-card').forEach(card => {
+        observer.observe(card);
+    });
+
+    // Простая проверка сессии
+    console.log('Session user_id:', '{{ session.get("user_id", "none") }}');
+    console.log('Session username:', '{{ session.get("username", "none") }}');
+});
+</script>
+{% endblock %}

@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% block title %}Редактировать - {{ audio.title }}{% endblock %}
+{% block head_extra %}
+<style>
+    /* Стили для редактирования */
+    .edit-container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .edit-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .edit-header h1 {
+        color: #2c3e50;
+        margin: 0;
+        font-size: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .view-btn {
+        padding: 10px 20px;
+        background: #3498db;
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s;
+    }
+
+    .view-btn:hover {
+        background: #2980b9;
+        transform: translateY(-2px);
+    }
+
+    .audio-preview {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        border-left: 4px solid #3498db;
+    }
+
+    .audio-preview h3 {
+        color: #2c3e50;
+        margin: 0 0 15px 0;
+        font-size: 1.3rem;
+    }
+
+    .preview-info {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .info-label {
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+
+    .info-value {
+        font-weight: 600;
+        color: #2c3e50;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #dee2e6;
+    }
+
+    .stat-item {
+        text-align: center;
+        padding: 15px;
+        background: white;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #667eea;
+        display: block;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-top: 5px;
+    }
+
+    .edit-form {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        margin-bottom: 30px;
+    }
+
+    .danger-zone {
+        background: linear-gradient(135deg, rgba(231, 76, 60, 0.05), rgba(192, 57, 43, 0.05));
+        padding: 25px;
+        border-radius: 15px;
+        border: 2px solid rgba(231, 76, 60, 0.2);
+        margin-top: 30px;
+    }
+
+    .danger-zone h3 {
+        color: #e74c3c;
+        margin: 0 0 15px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .danger-zone p {
+        color: #666;
+        margin-bottom: 20px;
+        line-height: 1.5;
+    }
+
+    .btn-danger {
+        background: #e74c3c;
+        color: white;
+        padding: 12px 25px;
+        border-radius: 8px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s;
+    }
+
+    .btn-danger:hover {
+        background: #c0392b;
+        transform: translateY(-2px);
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 30px;
+        padding-top: 25px;
+        border-top: 1px solid #e9ecef;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="edit-container">
+    <div class="edit-header">
+        <h1><i class="fas fa-edit"></i> Редактировать аудиозапись</h1>
+        <a href="{{ url_for('audio.detail', audio_id=audio.id) }}" class="view-btn">
+            <i class="fas fa-eye"></i> Просмотреть
+        </a>
+    </div>
+
+    <div class="audio-preview">
+        <h3>Текущая информация</h3>
+        <div class="preview-info">
+            <div class="info-item">
+                <span class="info-label">Название:</span>
+                <span class="info-value">{{ audio.title }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Загружено:</span>
+                <span class="info-value">{{ audio.created_at|datetimeformat }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Файл:</span>
+                <span class="info-value">{{ audio.filename }}</span>
+            </div>
+        </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('audio.edit', audio_id=audio.id) }}" class="edit-form">
+        <div style="margin-bottom: 25px;">
+            <label style="display: block; margin-bottom: 10px; font-weight: 600; color: #2c3e50;">
+                Название *
+            </label>
+            <input type="text" name="title" value="{{ audio.title }}" required maxlength="200"
+                   style="width: 100%; padding: 14px; border: 2px solid #e9ecef; border-radius: 8px; font-size: 1rem;">
+        </div>
+
+        <div style="margin-bottom: 25px;">
+            <label style="display: block; margin-bottom: 10px; font-weight: 600; color: #2c3e50;">
+                Описание
+            </label>
+            <textarea name="description" style="width: 100%; padding: 14px; border: 2px solid #e9ecef; border-radius: 8px;
+                      font-size: 1rem; min-height: 120px; resize: vertical;">{{ audio.description or '' }}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <div>
+                <a href="{{ url_for('audio.list') }}" style="padding: 12px 25px; background: #6c757d; color: white;
+                   border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-flex;
+                   align-items: center; gap: 8px;">
+                    <i class="fas fa-arrow-left"></i> К списку
+                </a>
+                <a href="{{ url_for('audio.detail', audio_id=audio.id) }}" style="padding: 12px 25px; background: #dee2e6;
+                   color: #495057; border-radius: 8px; text-decoration: none; font-weight: 600; margin-left: 10px;">
+                    <i class="fas fa-times"></i> Отмена
+                </a>
+            </div>
+
+            <button type="submit" style="padding: 12px 25px; background: #667eea; color: white;
+                    border-radius: 8px; font-weight: 600; border: none; cursor: pointer;
+                    display: inline-flex; align-items: center; gap: 8px;">
+                <i class="fas fa-save"></i> Сохранить
+            </button>
+        </div>
+    </form>
+
+    <div class="danger-zone">
+        <h3><i class="fas fa-exclamation-triangle"></i>Удаление аудиозаписи</h3>
+        <p>Удаление невозможно отменить. Все данные будут удалены навсегда.</p>
+        <form action="{{ url_for('audio.delete', audio_id=audio.id) }}" method="POST"
+              onsubmit="return confirm('Удалить аудиозапись \"{{ audio.title }}\"?')">
+            <button type="submit" class="btn-danger">
+                <i class="fas fa-trash"></i> Удалить аудиозапись
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

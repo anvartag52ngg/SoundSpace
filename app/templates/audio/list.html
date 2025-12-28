@@ -1,0 +1,351 @@
+{% extends "base.html" %}
+{% block title %}Аудиозаписи - SoundSpace{% endblock %}
+{% block head_extra %}
+<style>
+    .audio-list-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .audio-list-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .audio-list-header h1 {
+        color: #2c3e50;
+        margin: 0;
+        font-size: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .upload-btn {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 12px 25px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s;
+    }
+
+    .upload-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    /* КАРТОЧКА АУДИОЗАПИСИ */
+    .audio-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+        border: 1px solid #e9ecef;
+        transition: all 0.3s;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 20px;
+        align-items: center;
+    }
+
+    .audio-card:hover {
+        border-color: #667eea;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        transform: translateY(-3px);
+    }
+
+    /* Аватар пользователя */
+    .user-avatar {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 1.2rem;
+    }
+
+    /* Основная информация */
+    .audio-info {
+        flex-grow: 1;
+    }
+
+    .audio-title {
+        color: #2c3e50;
+        font-size: 1.3rem;
+        margin: 0 0 8px 0;
+        font-weight: 600;
+    }
+
+    .audio-title a {
+        color: inherit;
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+
+    .audio-title a:hover {
+        color: #667eea;
+    }
+
+    .audio-description {
+        color: #666;
+        margin: 10px 0;
+        line-height: 1.5;
+        font-size: 0.95rem;
+    }
+
+    /* Мета-информация */
+    .audio-meta {
+        display: flex;
+        gap: 20px;
+        color: #6c757d;
+        font-size: 0.9rem;
+        align-items: center;
+        margin-top: 10px;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .meta-item i {
+        color: #667eea;
+        width: 16px;
+    }
+
+    /* Длительность */
+    .audio-duration {
+        background: linear-gradient(135deg, #3498db, #2980b9);
+        color: white;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-right: 10px;
+    }
+
+.audio-actions {
+    display: flex;
+    gap: 8px;
+    min-width: auto;
+}
+
+.action-btn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.action-btn i {
+    margin: 0;
+}
+
+.btn-primary {
+    background: #3498db;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #2980b9;
+    transform: scale(1.1);
+}
+
+.btn-outline {
+    background: transparent;
+    color: #6c757d;
+    border: 1px solid #dee2e6;
+}
+
+.btn-outline:hover {
+    background: #f8f9fa;
+    border-color: #adb5bd;
+}
+
+.btn-danger {
+    background: #e74c3c;
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #c0392b;
+}
+
+.owner-actions {
+    display: flex;
+    gap: 8px;
+    border-left: 1px solid #eee;
+    padding-left: 12px;
+}
+    /* Состояние "нет записей" */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: #f8f9fa;
+        border-radius: 12px;
+        color: #6c757d;
+        margin-top: 40px;
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        color: #667eea;
+        opacity: 0.6;
+    }
+
+    .empty-state h3 {
+        color: #2c3e50;
+        margin-bottom: 10px;
+        font-size: 1.5rem;
+    }
+
+    .empty-state p {
+        margin-bottom: 20px;
+        font-size: 1.1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="audio-list-container">
+    <div class="audio-list-header">
+        <h1><i class="fas fa-music"></i> Аудиозаписи</h1>
+
+        {% if session.user_id %}
+        <a href="{{ url_for('audio.upload') }}" class="upload-btn">
+            <i class="fas fa-upload"></i> Загрузить аудио
+        </a>
+        {% endif %}
+    </div>
+
+    {% if not session.user_id %}
+    <div class="auth-prompt" style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #3498db;">
+        <i class="fas fa-info-circle"></i>
+        <a href="{{ url_for('auth.login') }}">Войдите</a> или
+        <a href="{{ url_for('auth.register') }}">зарегистрируйтесь</a>, чтобы загружать аудиозаписи
+    </div>
+    {% endif %}
+
+    <div class="audios-list">
+        {% for audio in audios %}
+        <div class="audio-card">
+            <!-- Аватар пользователя -->
+            <div class="user-avatar" title="{{ audio.username }}">
+                {{ audio.username|first|upper }}
+            </div>
+
+            <!-- Основная информация -->
+            <div class="audio-info">
+                <h2 class="audio-title">
+                    <a href="{{ url_for('audio.detail', audio_id=audio.id) }}">
+                        {{ audio.title }}
+                    </a>
+                </h2>
+
+                {% if audio.description %}
+                <p class="audio-description">{{ audio.description|truncate(150) }}</p>
+                {% endif %}
+
+                <div class="audio-meta">
+                    <span class="meta-item">
+                        <i class="fas fa-user"></i> {{ audio.username }}
+                    </span>
+                    <span class="meta-item">
+                        <i class="far fa-clock"></i> {{ audio.created_at|datetimeformat }}
+                    </span>
+                    {% if audio.duration %}
+                    <span class="audio-duration">
+                        <i class="far fa-clock"></i> {{ audio.duration|format_duration }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Кнопки действий -->
+            <!-- В блоке аудио-действий замените текущие кнопки на это: -->
+<div class="audio-actions">
+    <!-- Основная кнопка "Слушать" -->
+    <a href="{{ url_for('audio.detail', audio_id=audio.id) }}"
+       class="action-btn btn-primary" title="Слушать">
+        <i class="fas fa-play"></i>
+    </a>
+
+    {% if session.user_id == audio.user_id %}
+    <!-- Компактные кнопки редактирования и удаления -->
+    <div class="owner-actions">
+        <a href="{{ url_for('audio.edit', audio_id=audio.id) }}"
+           class="action-btn btn-outline" title="Редактировать">
+            <i class="fas fa-edit"></i>
+        </a>
+
+        <form action="{{ url_for('audio.delete', audio_id=audio.id) }}" method="POST"
+              onsubmit="return confirm('Удалить аудиозапись «{{ audio.title }}»?')">
+            <button type="submit" class="action-btn btn-danger" title="Удалить">
+                <i class="fas fa-trash"></i>
+            </button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-music"></i>
+            <h3>Пока нет аудиозаписей</h3>
+            <p>Будьте первым, кто загрузит аудио и поделится музыкой с сообществом!</p>
+            {% if not session.user_id %}
+            <a href="{{ url_for('auth.register') }}" class="upload-btn">
+                <i class="fas fa-user-plus"></i> Зарегистрироваться
+            </a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+// Простая анимация при наведении
+document.addEventListener('DOMContentLoaded', function() {
+    const audioCards = document.querySelectorAll('.audio-card');
+
+    audioCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+            this.style.boxShadow = '0 10px 25px rgba(102, 126, 234, 0.15)';
+        });
+
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = '0 2px 10px rgba(0, 0, 0, 0.05)';
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+{% block title %}Загрузить аудио - SoundSpace{% endblock %}
+{% block head_extra %}
+<style>
+    /* Стили для загрузки */
+    .upload-container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .upload-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding: 30px;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        border-radius: 15px;
+    }
+
+    .upload-header h1 {
+        color: #2c3e50;
+        margin: 0 0 15px 0;
+        font-size: 2.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .upload-header p {
+        color: #6c757d;
+        font-size: 1.1rem;
+        margin: 0;
+    }
+
+    .upload-form {
+        background: white;
+        padding: 40px;
+        border-radius: 15px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 600;
+        color: #2c3e50;
+        font-size: 1.1rem;
+    }
+
+    .form-label .required {
+        color: #e74c3c;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 14px 18px;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-family: inherit;
+        transition: all 0.3s;
+        background: #f8f9fa;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .form-help {
+        color: #6c757d;
+        font-size: 0.9rem;
+        margin-top: 8px;
+        display: block;
+    }
+
+    .file-upload-area {
+        border: 3px dashed #dee2e6;
+        border-radius: 10px;
+        padding: 40px 20px;
+        text-align: center;
+        transition: all 0.3s;
+        cursor: pointer;
+        background: #f8f9fa;
+    }
+
+    .file-upload-area:hover {
+        border-color: #667eea;
+        background: rgba(102, 126, 234, 0.05);
+    }
+
+    .upload-icon {
+        font-size: 3rem;
+        color: #667eea;
+        margin-bottom: 20px;
+    }
+
+    .upload-text {
+        font-size: 1.2rem;
+        color: #2c3e50;
+        margin-bottom: 10px;
+    }
+
+    .upload-subtext {
+        color: #6c757d;
+        margin-bottom: 20px;
+        font-size: 0.95rem;
+    }
+
+    .btn-browse {
+        padding: 12px 30px;
+        background: #667eea;
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-block;
+        transition: all 0.3s;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-browse:hover {
+        background: #5a67d8;
+        transform: translateY(-2px);
+    }
+
+    .file-input {
+        display: none;
+    }
+
+    .file-info {
+        margin-top: 20px;
+        padding: 15px;
+        background: #d4edda;
+        border-radius: 8px;
+        border-left: 4px solid #28a745;
+        display: none;
+    }
+
+    .file-info.show {
+        display: block;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .file-name {
+        font-weight: 600;
+        color: #155724;
+    }
+
+    .file-size {
+        color: #0c5460;
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 40px;
+        padding-top: 30px;
+        border-top: 1px solid #e9ecef;
+    }
+
+    .form-note {
+        color: #6c757d;
+        font-size: 0.9rem;
+        max-width: 400px;
+    }
+
+    .form-note a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .form-note a:hover {
+        text-decoration: underline;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="upload-container">
+    <div class="upload-header">
+        <h1>
+            <i class="fas fa-cloud-upload-alt"></i>
+            Загрузить аудиозапись
+        </h1>
+        <p>Поделитесь своей музыкой с сообществом SoundSpace</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('audio.upload') }}" class="upload-form" enctype="multipart/form-data" id="uploadForm">
+        <div class="form-group">
+            <div class="file-upload-area" id="dropArea" onclick="document.getElementById('audioFile').click()">
+                <div class="upload-icon">
+                    <i class="fas fa-file-audio"></i>
+                </div>
+                <div class="upload-text">Нажмите для выбора аудиофайла</div>
+                <div class="upload-subtext">Поддерживаемые форматы: MP3, WAV, OGG</div>
+                <div class="btn-browse">Выбрать файл</div>
+                <input type="file" class="file-input" id="audioFile" name="audio_file" accept="audio/*" required>
+            </div>
+            <div class="file-info" id="fileInfo">
+                <div class="file-name" id="fileName">Файл не выбран</div>
+                <div class="file-size" id="fileSize"></div>
+            </div>
+            <small class="form-help">
+                Выберите аудиофайл для загрузки
+            </small>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">
+                Название <span class="required">*</span>
+            </label>
+            <input type="text" class="form-control" name="title" required maxlength="200"
+                   placeholder="Введите название аудиозаписи">
+            <small class="form-help">
+                Придумайте понятное название (макс. 200 символов)
+            </small>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Описание</label>
+            <textarea class="form-control form-textarea" name="description" maxlength="1000"
+                      placeholder="Расскажите о вашей аудиозаписи (необязательно)"></textarea>
+            <small class="form-help">
+                Максимум 1000 символов
+            </small>
+        </div>
+
+        <div class="form-actions">
+            <div class="form-note">
+                <i class="fas fa-info-circle"></i>
+                Загружая аудиозапись, вы подтверждаете свои права на неё.
+            </div>
+
+            <div style="display: flex; gap: 15px;">
+                <a href="{{ url_for('audio.list') }}" class="btn-browse" style="background: #6c757d;">
+                    <i class="fas fa-times"></i> Отмена
+                </a>
+                <button type="submit" class="btn-browse">
+                    <i class="fas fa-upload"></i> Загрузить
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.getElementById('audioFile');
+    const fileInfo = document.getElementById('fileInfo');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+
+    fileInput.addEventListener('change', function() {
+        if (this.files.length > 0) {
+            const file = this.files[0];
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            fileInfo.classList.add('show');
+
+            // Автозаполнение названия
+            const titleInput = document.querySelector('[name="title"]');
+            if (!titleInput.value) {
+                const nameWithoutExt = file.name.replace(/\.[^/.]+$/, "");
+                titleInput.value = nameWithoutExt;
+            }
+        }
+    });
+
+    function formatFileSize(bytes) {
+        if (bytes < 1024) return bytes + ' Б';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' КБ';
+        return (bytes / (1024 * 1024)).toFixed(1) + ' МБ';
+    }
+
+    document.getElementById('uploadForm').addEventListener('submit', function(e) {
+        if (!fileInput.files.length) {
+            e.preventDefault();
+            alert('Пожалуйста, выберите аудиофайл');
+            return;
+        }
+
+        const title = this.querySelector('[name="title"]').value.trim();
+        if (!title) {
+            e.preventDefault();
+            alert('Введите название аудиозаписи');
+            return;
+        }
+    });
+});
+</script>
+{% endblock %}
